@@ -1,0 +1,56 @@
+import processing.serial.*;
+
+Serial myPort;
+float level = 0;
+float smoothLevel = 0;
+float[] wave = new float[200]; // store waveform points
+
+void setup() {
+  size(800, 400);
+  // Change COM port to match your ESP32-C3
+  myPort = new Serial(this, "COM11", 115200);
+  myPort.bufferUntil('\n');
+  background(0);
+}
+
+void draw() {
+  // Smooth amplitude for natural motion
+  smoothLevel += (level - smoothLevel) * 0.1;
+  
+  // Shift the waveform left
+  for (int i = 0; i < wave.length - 1; i++) {
+    wave[i] = wave[i + 1];
+  }
+  // Add new sound level to the end
+  wave[wave.length - 1] = smoothLevel;
+
+  // Background color with slight pulsing
+  float bg = map(smoothLevel, 0, 255, 10, 60);
+  background(bg, bg * 2, 80);
+
+  // Draw the sound wave
+  noFill();
+  stroke(255);
+  strokeWeight(2);
+  beginShape();
+  for (int i = 0; i < wave.length; i++) {
+    float x = map(i, 0, wave.length - 1, 0, width);
+    float y = height / 2 + sin(i * 0.2 + millis() * 0.005) * (wave[i] / 3);
+    vertex(x, y);
+  }
+  endShape();
+
+  // Optional glowing center line
+  stroke(100, 150, 255, 80);
+  line(0, height / 2, width, height / 2);
+}
+
+void serialEvent(Serial p) {
+  String val = p.readStringUntil('\n');
+  if (val != null) {
+    val = trim(val);
+    if (val.length() > 0) {
+      level = float(val);
+    }
+  }
+}
