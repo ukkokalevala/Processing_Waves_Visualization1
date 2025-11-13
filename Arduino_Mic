@@ -1,0 +1,12 @@
+#define SOUND_PIN 4
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int soundLevel = analogRead(SOUND_PIN);   // raw 0–4095
+  soundLevel = map(soundLevel, 0, 4095, 0, 255);
+  Serial.println(soundLevel);
+  delay(10); // sampling rate (~100 Hz)
+}
